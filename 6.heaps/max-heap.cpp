@@ -109,6 +109,10 @@ class MaxHeap {
 
 
         void insert(int data) {
+            if(isFull()) {
+                grow();
+            }
+
             if(heap_size == 0){
                 arr[++heap_size] = data;
             } else {
@@ -131,7 +135,7 @@ class MaxHeap {
 };
 
 int main() {
-    MaxHeap *heap = new MaxHeap(12); // create the heap instance in memory's heap, if you do MaxHeap heap(20), this heap object will be on stack, instead of heap
+    MaxHeap *heap = new MaxHeap(4); // create the heap instance in memory's heap, if you do MaxHeap heap(20), this heap object will be on stack, instead of heap
 
     cout << "size: " << heap->size() << endl;
 
@@ -165,6 +169,11 @@ int main() {
 
     heap->print();
 
+    heap->insert(9);
+
+    cout << "size: " << heap->size() << endl;
+
+    heap->print();
 
     delete heap; // manually free the memory
     heap = nullptr; // good practice to avoid dangling pointers
