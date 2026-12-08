@@ -1,5 +1,24 @@
 /*
  * Create the ADT of the max heap (1-based indexing)
+ * 
+ * NOTES *
+ * In a heap with 1-based indexing:
+ * root of the heap is at index 1
+ *
+ * for a node is at index "i"
+ * - its left child is at index = 2*i
+ * - its right child is at index = 2*i + 1
+ * - its parent is at index = floor(i/2)
+ * 
+ * ---
+ * 
+ * In a heap with 0-based indexing:
+ * root of the heap is at index 0
+ *
+ * for a node is at index "i"
+ * - its left child is at index = (2*i) + 1
+ * - its right child is at index = (2*i) + 2
+ * - its parent is at index = floor((i-1)/2)
  */
 
 #include <iostream>
@@ -27,6 +46,36 @@ class MaxHeap {
             }
         }
 
+        // push elements downwards
+        void sink_down() {
+            // start from the root node
+            int parent_pos = 1;
+
+            while(parent_pos < heap_size) {
+                int left_child_pos = 2 * parent_pos;
+                int right_child_pos = 2 * parent_pos + 1;     
+                int greater_child_pos = left_child_pos;
+
+                if(left_child_pos > heap_size) {
+                    break;
+                }
+
+                if(right_child_pos <= heap_size && arr[left_child_pos] < arr[right_child_pos]) {
+                    greater_child_pos = right_child_pos;
+                }
+
+                if(arr[parent_pos] < arr[greater_child_pos]) {
+                    int temp = arr[parent_pos];
+
+                    arr[parent_pos] = arr[greater_child_pos];
+                    arr[greater_child_pos] = temp;
+
+                    parent_pos = greater_child_pos;
+                } else {
+                    break;
+                }
+            }
+        }
 
         bool isFull() {
             return heap_size == capacity - 1;
@@ -125,9 +174,30 @@ class MaxHeap {
             }
         }
 
+        int remove() {
+            if (heap_size == 0 ) {
+                cout << "can't remove from empty heat" << endl;
+                return -1;
+            } else {
+                int root = arr[1];
+                int last_element = arr[heap_size];
+
+                // delete the root and place the last element in the root position, and bring the root in last element's position
+                arr[1] = last_element;
+                arr[heap_size] = root;
+
+                --heap_size;
+
+                sink_down();
+
+                cout << "-----" << endl;
+                return root;
+            }
+        }
+
         void print() {
             for(int i=1; i <= heap_size; i++) {
-                cout << arr[i] << " ";
+                cout << "i: " << i << " : " << arr[i] << "\n";
             }
 
             cout << "\n";
@@ -137,43 +207,29 @@ class MaxHeap {
 int main() {
     MaxHeap *heap = new MaxHeap(4); // create the heap instance in memory's heap, if you do MaxHeap heap(20), this heap object will be on stack, instead of heap
 
-    cout << "size: " << heap->size() << endl;
+    int n = 0;
 
-    heap->insert(5);
+    cout << "enter num of nodes: ";
+    cin >> n;
 
-    cout << "size: " << heap->size() << endl;
 
-    heap->print();
+    for (int i = 0; i < n; i++) {
+        int input;
+        cin >> input;
 
-    heap->insert(2);
-
-    cout << "size: " << heap->size() << endl;
-
-    heap->print();
-
-    heap->insert(3);
+        heap->insert(input);
+    }
 
     cout << "size: " << heap->size() << endl;
 
     heap->print();
 
-    heap->insert(1);
+    for(int i=0; i <= n; i++) {
+        heap->remove();
+        cout << "size after removing: " << heap->size() << endl;
+        heap->print();
+    }
 
-    cout << "size: " << heap->size() << endl;
-
-    heap->print();
-
-    heap->insert(6);
-
-    cout << "size: " << heap->size() << endl;
-
-    heap->print();
-
-    heap->insert(9);
-
-    cout << "size: " << heap->size() << endl;
-
-    heap->print();
 
     delete heap; // manually free the memory
     heap = nullptr; // good practice to avoid dangling pointers
